@@ -364,7 +364,7 @@
 .testimonial-controls button:disabled { opacity: .45; cursor: default; }
 .testimonials-message { text-align: center; color: #806f65; font-size: .9rem; padding: 1rem; }
 .shaaz-footer { position: relative; overflow: hidden; }
-.shaaz-footer-art { position: relative; height: clamp(10rem, 18vw, 17rem); background: url('/images/shaaz-wedding-procession.png') left 1rem bottom / auto 100% no-repeat; opacity: .5; pointer-events: none; }
+.shaaz-footer-art { position: relative; height: clamp(10rem, 18vw, 17rem); background: url('/images/shaaz-wedding-procession.png') center bottom / auto 100% no-repeat; opacity: .5; pointer-events: none; }
 .shaaz-footer-art::after { content: ''; position: absolute; inset: 0 0 0 48%; background-image: radial-gradient(circle, #d4af37 1px, transparent 2px), radial-gradient(circle, #f5e6a3 1px, transparent 2px); background-size: 105px 80px, 160px 100px; background-position: 10px 22px, 60px 2px; opacity: .4; }
 @media (max-width: 1199px) { .about-shaaz { scroll-margin-top: 12rem; } }
 @media (max-width: 640px) { .about-shaaz { padding: 4rem 1.25rem; } .testimonials-section { padding: 4rem 1rem; } }
