@@ -54,7 +54,6 @@ const Footer = () => {
 
   return (
     <footer className="bg-brand-deep-red text-white shaaz-footer">
-      <div className="shaaz-footer-art" aria-hidden="true" />
       {/* Main Footer */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
@@ -183,6 +182,8 @@ const Footer = () => {
           </div>
         </div>
       </div>
+
+      <div className="shaaz-footer-art" aria-hidden="true" />
 
       {/* Bottom Bar */}
       <div className="relative z-10 border-t border-white/15">
