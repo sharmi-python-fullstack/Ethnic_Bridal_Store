@@ -4,6 +4,7 @@ import { FiFacebook, FiInstagram, FiTwitter, FiYoutube, FiMapPin, FiPhone, FiMai
 import { getCategories } from '../../api/products'
 import axiosInstance from '../../api/axios'
 import BrandLogo from '../common/BrandLogo'
+import { useStoreLocation } from '../../context/StoreLocationContext'
 
 const SOCIAL_PLATFORMS = {
   facebook: { icon: FiFacebook, label: 'Facebook' },
@@ -20,6 +21,7 @@ const Footer = () => {
   const [subscribeError, setSubscribeError] = useState('')
   const [footerCategories, setFooterCategories] = useState([])
   const [socialLinks, setSocialLinks] = useState([])
+  const { location } = useStoreLocation()
 
   useEffect(() => {
     getCategories()
@@ -51,9 +53,10 @@ const Footer = () => {
   }
 
   return (
-    <footer className="bg-brand-deep-red text-white">
+    <footer className="bg-brand-deep-red text-white shaaz-footer">
+      <div className="shaaz-footer-art" aria-hidden="true" />
       {/* Main Footer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand Section */}
           <div className="lg:col-span-1">
@@ -98,6 +101,7 @@ const Footer = () => {
                 { label: 'My Orders', to: '/orders' },
                 { label: 'My Wishlist', to: '/wishlist' },
                 { label: 'FAQs', to: '/faq' },
+                { label: 'Visit Our Store', to: '/store-location' },
               ].map(({ label, to }) => (
                 <li key={label}>
                   <Link
@@ -137,18 +141,16 @@ const Footer = () => {
           <div>
             <h4 className="font-heading text-brand-gold text-lg font-semibold mb-5">Contact Us</h4>
             <ul className="space-y-4">
-              <li className="flex items-start gap-3">
+              {location?.address && <li className="flex items-start gap-3">
                 <FiMapPin size={18} className="text-brand-gold flex-shrink-0 mt-0.5" />
-                <span className="text-white/70 text-sm">
-                  123, Bridal Lane, Fashion Street,<br />Mumbai, Maharashtra 400001
-                </span>
-              </li>
-              <li className="flex items-center gap-3">
+                <Link to="/store-location" className="text-white/70 hover:text-brand-gold text-sm transition-colors">{location.address}<span className="block mt-1 text-brand-gold">View store &amp; directions</span></Link>
+              </li>}
+              {location?.phone && <li className="flex items-center gap-3">
                 <FiPhone size={18} className="text-brand-gold flex-shrink-0" />
-                <a href="tel:+919876543210" className="text-white/70 hover:text-brand-gold text-sm transition-colors">
-                  +91 98765 43210
+                <a href={`tel:${location.phone.replace(/[^+\d]/g, '')}`} className="text-white/70 hover:text-brand-gold text-sm transition-colors">
+                  {location.phone}
                 </a>
-              </li>
+              </li>}
               <li className="flex items-center gap-3">
                 <FiMail size={18} className="text-brand-gold flex-shrink-0" />
                 <a href="mailto:info@shaazethnicwear.com" className="text-white/70 hover:text-brand-gold text-sm transition-colors">
@@ -183,7 +185,7 @@ const Footer = () => {
       </div>
 
       {/* Bottom Bar */}
-      <div className="border-t border-white/15">
+      <div className="relative z-10 border-t border-white/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-white/60 text-xs text-center">
             © {currentYear} Shaaz Ethnicwear. All rights reserved. Crafted with ❤️ in India.

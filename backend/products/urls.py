@@ -5,6 +5,7 @@ from .views import (
     ProductDetailView,
     FeaturedProductsView,
     ProductReviewListCreateView,
+    TestimonialListView,
     ProductRecommendationsView,
     WishlistView,
     WishlistAddRemoveView,
@@ -18,6 +19,7 @@ urlpatterns = [
     # Public product routes
     path('', ProductListView.as_view(), name='product-list'),
     path('featured/', FeaturedProductsView.as_view(), name='featured-products'),
+    path('testimonials/', TestimonialListView.as_view(), name='testimonials'),
     path('<slug:slug>/', ProductDetailView.as_view(), name='product-detail'),
     path('<slug:slug>/recommendations/', ProductRecommendationsView.as_view(), name='product-recommendations'),
     path('<slug:slug>/reviews/', ProductReviewListCreateView.as_view(), name='product-reviews'),

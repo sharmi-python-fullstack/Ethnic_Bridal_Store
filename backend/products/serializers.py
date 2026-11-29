@@ -144,6 +144,22 @@ class ProductReviewSerializer(serializers.ModelSerializer):
         return None
 
 
+class TestimonialSerializer(serializers.ModelSerializer):
+    user_name = serializers.SerializerMethodField()
+    product_name = serializers.CharField(source='product.name', read_only=True)
+    product_slug = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductReview
+        fields = ['id', 'user_name', 'rating', 'title', 'comment', 'created_at', 'product_name', 'product_slug']
+
+    def get_user_name(self, obj):
+        return obj.user.first_name.strip() or 'Shaaz customer'
+
+    def get_product_slug(self, obj):
+        return obj.product.slug if obj.product.is_active else None
+
+
 class CreateReviewSerializer(serializers.ModelSerializer):
     """Serializer for creating/updating product reviews."""
     class Meta:

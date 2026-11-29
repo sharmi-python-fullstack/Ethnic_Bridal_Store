@@ -68,6 +68,69 @@ class SocialMediaLink(models.Model):
         return self.get_platform_display()
 
 
+class StoreLocation(models.Model):
+    """Public store details shared by the footer and store location page."""
+    name = models.CharField(max_length=120, default='Shaaz Ethnicwear')
+    address = models.TextField(help_text='Full shop address, including city and PIN code.')
+    landmark = models.CharField(max_length=200, blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    opening_hours = models.CharField(max_length=200, blank=True, help_text='For example, Monday–Saturday, 10:00 AM–8:00 PM.')
+    map_query = models.CharField(max_length=250, blank=True, help_text='Optional exact Google Maps coordinates (latitude, longitude). Leave blank to search the address.')
+
+    class Meta:
+        verbose_name = 'Store location'
+        verbose_name_plural = 'Store location'
+
+    def __str__(self):
+        return self.name
+
+
+class StoreTag(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    search_query = models.CharField(max_length=100, blank=True, help_text='Optional product search term. Defaults to the tag name.')
+    display_order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['display_order', 'name']
+
+    def __str__(self):
+        return self.name
+
+
+class NearbyLocality(models.Model):
+    name = models.CharField(max_length=150, unique=True)
+    map_query = models.CharField(max_length=250, blank=True, help_text='Optional place name and city, or exact coordinates, for Google Maps.')
+    display_order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['display_order', 'name']
+        verbose_name_plural = 'Nearby localities'
+
+    def __str__(self):
+        return self.name
+
+
+class AdditionalStore(models.Model):
+    name = models.CharField(max_length=120)
+    address = models.TextField()
+    phone = models.CharField(max_length=40, blank=True)
+    opening_hours = models.CharField(max_length=200, blank=True)
+    map_query = models.CharField(max_length=250, blank=True, help_text='Optional exact Google Maps coordinates. Leave blank to search the address.')
+    is_example = models.BooleanField(default=False, help_text='Keep checked for sample details. Uncheck only after entering a real branch address.')
+    display_order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['display_order', 'name', 'pk']
+        verbose_name = 'Additional Shaaz store'
+        verbose_name_plural = 'Additional Shaaz stores'
+
+    def __str__(self):
+        return self.name
+
+
 class Category(models.Model):
     """Product category with optional parent (subcategory support)."""
     name = models.CharField(max_length=200, db_index=True)

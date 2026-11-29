@@ -19,6 +19,7 @@ import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Legal from './pages/Legal'
 import FAQ from './pages/FAQ'
+import StoreLocation from './pages/StoreLocation'
 
 // Protected pages
 import Cart from './pages/Cart'
@@ -78,6 +79,7 @@ function App() {
         <Route path="reset-password" element={<ResetPassword />} />
         <Route path="legal/:page" element={<Legal />} />
         <Route path="faq" element={<FAQ />} />
+        <Route path="store-location" element={<StoreLocation />} />
         <Route path="wishlist" element={<Wishlist />} />
 
         {/* Protected Routes */}

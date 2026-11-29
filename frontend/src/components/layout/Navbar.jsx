@@ -130,6 +130,8 @@ export default function Navbar() {
               </div>
               <Link to="/products?is_featured=true">New arrivals</Link>
               <Link to="/faq">FAQs</Link>
+              <Link to="/store-location">Our store</Link>
+              <a href="#about-shaaz">About</a>
             </div>
           </div>
 
@@ -166,7 +168,7 @@ export default function Navbar() {
         <div className="store-nav__mobile-search">{searchForm('mobile-store-search')}</div>
         {mobileOpen && (
           <div className="store-nav__mobile-menu">
-            <Link to="/">Home</Link><Link to="/products">All collections</Link><Link to="/products?is_featured=true">New arrivals</Link><Link to="/faq">FAQs</Link>
+            <Link to="/">Home</Link><Link to="/products">All collections</Link><Link to="/products?is_featured=true">New arrivals</Link><Link to="/faq">FAQs</Link><Link to="/store-location">Our store</Link><a href="#about-shaaz" onClick={() => setMobileOpen(false)}>About</a>
             <div className="store-nav__mobile-label">Shop by category</div>
             {categoryLinks.map((category) => <Link key={category.id} to={`/category/${category.slug}`} style={{ paddingLeft: `${1 + category.depth * 0.8}rem` }}>{category.name}</Link>)}
             <Link to="/wishlist">My wishlist</Link>

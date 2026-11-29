@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 
 from core.emailing import send_store_email
-from .models import Category, Product, ProductImage, ProductReview, Wishlist, SocialMediaLink, NewsletterSubscriber, NewsletterIssue, NewsletterDelivery
+from .models import Category, Product, ProductImage, ProductReview, Wishlist, SocialMediaLink, StoreLocation, StoreTag, NearbyLocality, AdditionalStore, NewsletterSubscriber, NewsletterIssue, NewsletterDelivery
 
 
 @admin.register(NewsletterSubscriber)
@@ -104,6 +104,35 @@ class SocialMediaLinkAdmin(admin.ModelAdmin):
     list_display = ['platform', 'url', 'is_active', 'display_order']
     list_editable = ['is_active', 'display_order']
     ordering = ['display_order', 'platform']
+
+
+@admin.register(StoreLocation)
+class StoreLocationAdmin(admin.ModelAdmin):
+    list_display = ['name', 'address', 'phone']
+
+    def has_add_permission(self, request):
+        return not StoreLocation.objects.exists() and super().has_add_permission(request)
+
+
+@admin.register(StoreTag)
+class StoreTagAdmin(admin.ModelAdmin):
+    list_display = ['name', 'search_query', 'display_order', 'is_active']
+    list_editable = ['display_order', 'is_active']
+    search_fields = ['name', 'search_query']
+
+
+@admin.register(NearbyLocality)
+class NearbyLocalityAdmin(admin.ModelAdmin):
+    list_display = ['name', 'map_query', 'display_order', 'is_active']
+    list_editable = ['display_order', 'is_active']
+    search_fields = ['name']
+
+
+@admin.register(AdditionalStore)
+class AdditionalStoreAdmin(admin.ModelAdmin):
+    list_display = ['name', 'address', 'phone', 'is_example', 'display_order', 'is_active']
+    list_editable = ['display_order', 'is_active']
+    search_fields = ['name', 'address']
 
 
 @admin.register(Category)

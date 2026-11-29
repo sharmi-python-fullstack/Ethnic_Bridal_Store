@@ -13,7 +13,7 @@ from django.views.static import serve
 
 from .admin_views import AdminDashboardView, AdminUserListView, AdminUserDetailView
 from .chatbot_views import StoreChatView
-from .social_views import SocialMediaLinksView
+from .social_views import SocialMediaLinksView, StoreLocationView, StoreDiscoveryView
 from .media_views import database_media
 from .newsletter_views import NewsletterSubscribeView, newsletter_confirmation, newsletter_unsubscribe
 from orders.views import (
@@ -62,6 +62,8 @@ urlpatterns = [
     # Store-only support assistant
     path('api/chat/', StoreChatView.as_view(), name='store-chat'),
     path('api/social-links/', SocialMediaLinksView.as_view(), name='social-links'),
+    path('api/store-location/', StoreLocationView.as_view(), name='store-location'),
+    path('api/store-discovery/', StoreDiscoveryView.as_view(), name='store-discovery'),
     path('api/media/<path:name>', database_media, name='database-media'),
     path('api/newsletter/subscribe/', NewsletterSubscribeView.as_view(), name='newsletter-subscribe'),
     path('newsletter/confirm/<uuid:token>/', newsletter_confirmation, name='newsletter-confirm'),

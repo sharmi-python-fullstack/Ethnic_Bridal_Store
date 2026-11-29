@@ -7,6 +7,7 @@ import { getFeaturedProducts, getCategories } from '../api/products'
 import { setFeatured, setCategories } from '../store/slices/productSlice'
 import { getImageUrl, formatPrice } from '../utils/helpers'
 import ProductCard from '../components/common/ProductCard'
+import Testimonials from '../components/common/Testimonials'
 
 /* ─── hero slides ─────────────────────────────────────────────────────────── */
 const HERO_SLIDES = [
@@ -508,44 +509,7 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════
           TESTIMONIALS
       ═══════════════════════════════════════════════════════ */}
-      <section id="reviews" ref={addRef('reviews')}
-        className={`bg-white py-14 ${fadeIn('reviews')}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <p className="text-brand-gold text-xs font-bold uppercase tracking-widest mb-1">Testimonials</p>
-            <h2 className="section-title">What Our Brides Say 💕</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { name:'Priya Sharma',   city:'Mumbai',    rating:5, text:'Absolutely stunning lehenga! Fabric quality is exceptional and delivery was on time for my wedding.' },
-              { name:'Anjali Patel',   city:'Ahmedabad', rating:5, text:'Best bridal shopping experience! The team helped me find the perfect saree. Highly recommended!' },
-              { name:'Meera Reddy',    city:'Hyderabad', rating:5, text:'The anarkali suit was exactly as pictured. Beautiful craftsmanship and great packaging!' },
-            ].map((t, i) => (
-              <div key={i}
-                className="relative bg-brand-cream rounded-2xl p-6 border border-brand-gold/20 hover:shadow-gold transition-shadow"
-                style={{ animation: `fadeIn .5s ease ${i*0.15}s both` }}>
-                {/* quote mark */}
-                <div className="absolute top-4 right-5 font-heading text-6xl text-brand-gold/20 leading-none select-none">"</div>
-                <div className="flex gap-0.5 mb-3">
-                  {Array(t.rating).fill(0).map((_,j) => (
-                    <FiStar key={j} className="text-brand-gold fill-brand-gold text-sm" />
-                  ))}
-                </div>
-                <p className="text-gray-600 text-sm leading-relaxed mb-4 italic">"{t.text}"</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-brand-deep-red flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
-                    {t.name[0]}
-                  </div>
-                  <div>
-                    <p className="font-semibold text-brand-charcoal text-sm">{t.name}</p>
-                    <p className="text-gray-400 text-xs">{t.city}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Testimonials />
     </div>
   )
 }

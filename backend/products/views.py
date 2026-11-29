@@ -12,7 +12,7 @@ from rest_framework import serializers
 from .models import Category, Product, ProductImage, ProductReview, Wishlist
 from .serializers import (
     CategorySerializer, ProductListSerializer, ProductDetailSerializer,
-    ProductReviewSerializer, CreateReviewSerializer, WishlistSerializer,
+    ProductReviewSerializer, TestimonialSerializer, CreateReviewSerializer, WishlistSerializer,
     AdminProductSerializer, AdminCategorySerializer,
 )
 from .filters import ProductFilter, CatalogSearchFilter
@@ -83,6 +83,16 @@ class FeaturedProductsView(generics.ListAPIView):
         return Product.objects.filter(
             is_active=True, is_featured=True
         ).select_related('category').prefetch_related('images', 'reviews')[:12]
+
+
+class TestimonialListView(generics.ListAPIView):
+    """Show public customer reviews, including reviews of retired products."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    serializer_class = TestimonialSerializer
+    pagination_class = StandardResultsSetPagination
+    filter_backends = []
+    queryset = ProductReview.objects.filter(is_verified=True).select_related('user', 'product').order_by('-created_at', '-pk')
 
 
 class ProductReviewListCreateView(APIView):
