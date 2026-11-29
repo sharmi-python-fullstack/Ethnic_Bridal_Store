@@ -134,7 +134,7 @@ export default function Navbar() {
           </div>
 
           <Link to="/" className="store-nav__brand" aria-label="Shaaz Ethnicwear home">
-            <BrandLogo size="md" className="brand-logo--dark" />
+            <BrandLogo size="md" />
           </Link>
 
           <div className="store-nav__right">
