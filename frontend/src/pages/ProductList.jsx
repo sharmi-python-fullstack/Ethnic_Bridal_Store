@@ -1,16 +1,15 @@
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { FiFilter, FiX, FiGrid, FiList, FiChevronDown } from 'react-icons/fi'
 import { getProducts, getCategories } from '../api/products'
 import { setProducts, setCategories, setProductLoading } from '../store/slices/productSlice'
 import ProductCard from '../components/common/ProductCard'
-import { useDebounce } from '../hooks/useDebounce'
 import { useCart } from '../hooks/useCart'
 import { formatPrice, getImageUrl } from '../utils/helpers'
 import toast from 'react-hot-toast'
 
-const COLORS = ['red','pink','blue','green','yellow','orange','purple','gold','maroon','white','black','multicolor']
+const COLORS = ['red','pink','blue','green','yellow','orange','purple','gold','silver','maroon','white','black','multicolor']
 const OCCASIONS = ['bridal','wedding','festive','party','casual','office']
 const SORT_OPTIONS = [
   { label: 'Newest First', value: '-created_at' },
@@ -24,7 +23,7 @@ const SORT_OPTIONS = [
  * Filter panel defined OUTSIDE ProductList so its component identity
  * remains constant across re-renders, preventing input focus loss when typing.
  */
-function FilterPanel({ filters, updateFilter, clearFilters, categories, setFilters }) {
+function FilterPanel({ filters, updateFilter, clearFilters, categories, searchInput, changeSearch }) {
   return (
     <div className="space-y-6">
       {/* Search */}
@@ -33,15 +32,16 @@ function FilterPanel({ filters, updateFilter, clearFilters, categories, setFilte
         <div className="relative">
           <input
             type="text"
-            value={filters.search}
-            onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value, page: 1 }))}
+            value={searchInput}
+            onChange={(e) => changeSearch(e.target.value)}
             placeholder="Search products…"
             className="input-field text-sm pr-8"
           />
-          {filters.search && (
+          {searchInput && (
             <button
               type="button"
-              onClick={() => setFilters((f) => ({ ...f, search: '', page: 1 }))}
+              onClick={() => changeSearch('')}
+              aria-label="Clear product search"
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
             >
               ✕
@@ -55,7 +55,7 @@ function FilterPanel({ filters, updateFilter, clearFilters, categories, setFilte
         <label className="block text-sm font-semibold text-gray-700 mb-2">Category</label>
         <select value={filters.category} onChange={(e) => updateFilter('category', e.target.value)} className="input-field text-sm">
           <option value="">All Categories</option>
-          {categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
+          {categories.map((c) => <option key={c.id} value={c.slug}>{'— '.repeat(c.depth)}{c.name}</option>)}
         </select>
       </div>
 
@@ -193,8 +193,8 @@ export default function ProductList() {
     }
   }
 
-  // Filter state
-  const [filters, setFilters] = useState({
+  // Keep the URL as the source of truth for searches and filters.
+  const filters = useMemo(() => ({
     search: searchParams.get('search') || '',
     category: searchParams.get('category') || '',
     occasion: searchParams.get('occasion') || '',
@@ -205,56 +205,43 @@ export default function ProductList() {
     is_featured: searchParams.get('is_featured') === 'true',
     has_discount: searchParams.get('has_discount') === 'true',
     ordering: searchParams.get('ordering') || '-created_at',
-    page: parseInt(searchParams.get('page') || '1', 10),
-  })
+    page: Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1),
+  }), [searchParams])
 
-  // Keep filters in sync when URL changes (e.g., from top Navbar search or category links)
+  const [searchInput, setSearchInput] = useState(filters.search)
+  const searchTimer = useRef(null)
+  const flatCategories = useMemo(() => {
+    const flatten = (items, depth = 0) => items.flatMap((category) => [
+      { ...category, depth }, ...flatten(category.children || [], depth + 1),
+    ])
+    return flatten(categories)
+  }, [categories])
+
   useEffect(() => {
-    const urlSearch = searchParams.get('search') || ''
-    const urlCategory = searchParams.get('category') || ''
-    const urlOccasion = searchParams.get('occasion') || ''
-    const urlColor = searchParams.get('color') || ''
-    const urlMinPrice = searchParams.get('min_price') || ''
-    const urlMaxPrice = searchParams.get('max_price') || ''
-    const urlInStock = searchParams.get('in_stock') === 'true'
-    const urlFeatured = searchParams.get('is_featured') === 'true'
-    const urlDiscount = searchParams.get('has_discount') === 'true'
-    const urlOrdering = searchParams.get('ordering') || '-created_at'
-    const urlPage = parseInt(searchParams.get('page') || '1', 10)
-
-    setFilters((prev) => {
-      if (
-        prev.search === urlSearch &&
-        prev.category === urlCategory &&
-        prev.occasion === urlOccasion &&
-        prev.color === urlColor &&
-        prev.min_price === urlMinPrice &&
-        prev.max_price === urlMaxPrice &&
-        prev.in_stock === urlInStock &&
-        prev.is_featured === urlFeatured &&
-        prev.has_discount === urlDiscount &&
-        prev.ordering === urlOrdering &&
-        prev.page === urlPage
-      ) {
-        return prev
-      }
-      return {
-        search: urlSearch,
-        category: urlCategory,
-        occasion: urlOccasion,
-        color: urlColor,
-        min_price: urlMinPrice,
-        max_price: urlMaxPrice,
-        in_stock: urlInStock,
-        is_featured: urlFeatured,
-        has_discount: urlDiscount,
-        ordering: urlOrdering,
-        page: urlPage,
-      }
-    })
+    window.clearTimeout(searchTimer.current)
+    setSearchInput(filters.search)
+    return () => window.clearTimeout(searchTimer.current)
   }, [searchParams])
 
-  const debouncedSearch = useDebounce(filters.search, 400)
+  const updateFilter = (key, value) => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      if (value === '' || value === false || value == null) next.delete(key)
+      else next.set(key, String(value))
+      if (key !== 'page') next.delete('page')
+      return next
+    }, { replace: true })
+  }
+  const changeSearch = (value) => {
+    setSearchInput(value)
+    window.clearTimeout(searchTimer.current)
+    searchTimer.current = window.setTimeout(() => updateFilter('search', value.trim()), 400)
+  }
+  const clearFilters = () => {
+    window.clearTimeout(searchTimer.current)
+    setSearchInput('')
+    setSearchParams({}, { replace: true })
+  }
 
   const fetchProducts = useCallback(async (f) => {
     const requestId = ++requestSequence.current
@@ -276,7 +263,7 @@ export default function ProductList() {
     try {
       const res = await getProducts(params)
       if (requestId === requestSequence.current) {
-        dispatch(setProducts(res.data))
+        dispatch(setProducts({ ...res.data, page: f.page, total_pages: Math.max(1, Math.ceil(res.data.count / 20)) }))
       }
     } catch {
       if (requestId === requestSequence.current) {
@@ -293,29 +280,11 @@ export default function ProductList() {
   }, [dispatch, categories.length])
 
   useEffect(() => {
-    fetchProducts({ ...filters, search: debouncedSearch })
-    // Sync URL without wiping out other search params
-    const params = new URLSearchParams()
-    if (debouncedSearch) params.set('search', debouncedSearch)
-    if (filters.category) params.set('category', filters.category)
-    if (filters.occasion) params.set('occasion', filters.occasion)
-    if (filters.color) params.set('color', filters.color)
-    if (filters.min_price) params.set('min_price', filters.min_price)
-    if (filters.max_price) params.set('max_price', filters.max_price)
-    if (filters.in_stock) params.set('in_stock', 'true')
-    if (filters.is_featured) params.set('is_featured', 'true')
-    if (filters.has_discount) params.set('has_discount', 'true')
-    params.set('ordering', filters.ordering)
-    if (filters.page > 1) params.set('page', String(filters.page))
-    if (params.toString() !== searchParams.toString()) {
-      setSearchParams(params, { replace: true })
-    }
-  }, [debouncedSearch, filters.category, filters.occasion, filters.color, filters.min_price, filters.max_price, filters.in_stock, filters.is_featured, filters.has_discount, filters.ordering, filters.page, fetchProducts, setSearchParams])
+    fetchProducts(filters)
+  }, [filters, fetchProducts])
 
-  const updateFilter = (key, value) => setFilters((f) => ({ ...f, [key]: value, page: 1 }))
-  const clearFilters = () => setFilters({ search: '', category: '', occasion: '', color: '', min_price: '', max_price: '', in_stock: false, is_featured: false, has_discount: false, ordering: '-created_at', page: 1 })
-
-  const activeFilterCount = [filters.search, filters.category, filters.occasion, filters.color, filters.min_price, filters.in_stock].filter(Boolean).length
+  const activeFilterCount = [filters.search, filters.category, filters.occasion, filters.color, filters.min_price, filters.max_price, filters.in_stock, filters.is_featured, filters.has_discount].filter(Boolean).length
+  const selectedCategory = flatCategories.find((category) => category.slug === filters.category)
   const productStatus = fetchError
     ? fetchError
     : pagination.count > 0
@@ -332,7 +301,7 @@ export default function ProductList() {
         {/* Header */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="font-heading text-3xl font-bold text-brand-charcoal">All Products</h1>
+            <h1 className="font-heading text-3xl font-bold text-brand-charcoal">{selectedCategory?.name || 'All Products'}</h1>
             <p className={'text-sm mt-1 ' + (fetchError ? 'text-red-600' : 'text-gray-500')} role="status" aria-live="polite">
               {productStatus}
             </p>
@@ -369,7 +338,7 @@ export default function ProductList() {
         <div className="flex gap-8">
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block w-64 flex-shrink-0">
-            <div className="bg-white rounded-2xl shadow-card p-6 sticky top-24">
+            <div className="bg-white rounded-2xl shadow-card p-6 sticky top-32">
               <div className="flex items-center justify-between mb-5">
                 <h3 className="font-heading font-bold text-brand-charcoal text-lg">Filters</h3>
                 {activeFilterCount > 0 && (
@@ -382,8 +351,9 @@ export default function ProductList() {
                 filters={filters}
                 updateFilter={updateFilter}
                 clearFilters={clearFilters}
-                categories={categories}
-                setFilters={setFilters}
+                categories={flatCategories}
+                searchInput={searchInput}
+                changeSearch={changeSearch}
               />
             </div>
           </aside>
@@ -401,8 +371,9 @@ export default function ProductList() {
                 filters={filters}
                 updateFilter={updateFilter}
                 clearFilters={clearFilters}
-                categories={categories}
-                setFilters={setFilters}
+                categories={flatCategories}
+                searchInput={searchInput}
+                changeSearch={changeSearch}
               />
                 <button onClick={() => setSidebarOpen(false)} className="btn-primary w-full mt-4">Apply Filters</button>
               </div>

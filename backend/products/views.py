@@ -15,7 +15,7 @@ from .serializers import (
     ProductReviewSerializer, CreateReviewSerializer, WishlistSerializer,
     AdminProductSerializer, AdminCategorySerializer,
 )
-from .filters import ProductFilter
+from .filters import ProductFilter, CatalogSearchFilter
 
 
 class StandardResultsSetPagination(PageNumberPagination):
@@ -47,9 +47,9 @@ class ProductListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = ProductListSerializer
     pagination_class = StandardResultsSetPagination
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filter_backends = [DjangoFilterBackend, CatalogSearchFilter, filters.OrderingFilter]
     filterset_class = ProductFilter
-    search_fields = ['name', 'description', 'fabric', 'color']
+    search_fields = ['name', 'description', 'fabric', 'color', 'category__name', 'category__parent__name']
     ordering_fields = ['price', 'created_at', 'name', 'stock']
     ordering = ['-created_at']
 
